@@ -1,0 +1,27 @@
+<svg width="1024" height="1024" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg-velo-monolith" x1="32" y1="2" x2="32" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#262933" />
+      <stop offset="100%" stop-color="#101218" />
+    </linearGradient>
+    <linearGradient id="rim-velo-monolith" x1="32" y1="2" x2="32" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.28" />
+      <stop offset="35%" stop-color="#FFFFFF" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.12" />
+    </linearGradient>
+    <linearGradient id="planeA-velo-monolith" x1="16" y1="12" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96" />
+      <stop offset="100%" stop-color="#CBD5E1" stop-opacity="0.58" />
+    </linearGradient>
+    <linearGradient id="planeB-velo-monolith" x1="46" y1="14" x2="18" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E2E8F0" stop-opacity="0.46" />
+      <stop offset="100%" stop-color="#94A3B8" stop-opacity="0.16" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14.5" fill="url(#bg-velo-monolith)" stroke="url(#rim-velo-monolith)" stroke-width="1.25" />
+  <path d="M16 3.5H48" stroke="#FFFFFF" stroke-opacity="0.34" stroke-width="1" stroke-linecap="round" />
+  <g>
+    <path d="M19 16H31L45 48H33L19 16Z" fill="url(#planeB-velo-monolith)" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="0.75" />
+    <path d="M33 16H45L31 48H19L33 16Z" fill="url(#planeA-velo-monolith)" />
+  </g>
+</svg>
