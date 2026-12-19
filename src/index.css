@@ -1,0 +1,167 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+    --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    /* Default accent: Pure Monochrome */
+    --accent-solid: #111318;
+    --accent-solid-hover: #272B36;
+    --accent-fg: #FFFFFF;
+    --accent-subtle: rgba(17, 19, 24, 0.08);
+    --accent-ring: rgba(17, 19, 24, 0.22);
+    --accent-text: #111318;
+  }
+
+  .dark {
+    --accent-solid: #F4F4F6;
+    --accent-solid-hover: #E2E4E9;
+    --accent-fg: #0B0C10;
+    --accent-subtle: rgba(244, 244, 246, 0.12);
+    --accent-ring: rgba(244, 244, 246, 0.28);
+    --accent-text: #F4F4F6;
+  }
+
+  /* Native Accent Palettes */
+  [data-accent="macos-blue"] {
+    --accent-solid: #007AFF;
+    --accent-solid-hover: #0066D6;
+    --accent-fg: #FFFFFF;
+    --accent-subtle: rgba(0, 122, 255, 0.12);
+    --accent-ring: rgba(0, 122, 255, 0.35);
+    --accent-text: #0066D6;
+  }
+  .dark[data-accent="macos-blue"] {
+    --accent-solid: #0A84FF;
+    --accent-solid-hover: #339AFF;
+    --accent-fg: #FFFFFF;
+    --accent-subtle: rgba(10, 132, 255, 0.16);
+    --accent-ring: rgba(10, 132, 255, 0.38);
+    --accent-text: #4DA3FF;
+  }
+
+  [data-accent="obsidian-cyan"] {
+    --accent-solid: #0E7490;
+    --accent-solid-hover: #155E75;
+    --accent-fg: #FFFFFF;
+    --accent-subtle: rgba(14, 116, 144, 0.11);
+    --accent-ring: rgba(14, 116, 144, 0.3);
+    --accent-text: #0E7490;
+  }
+  .dark[data-accent="obsidian-cyan"] {
+    --accent-solid: #38BDF8;
+    --accent-solid-hover: #7DD3FC;
+    --accent-fg: #081218;
+    --accent-subtle: rgba(56, 189, 248, 0.15);
+    --accent-ring: rgba(56, 189, 248, 0.35);
+    --accent-text: #7DD3FC;
+  }
+
+  [data-accent="warm-titanium"] {
+    --accent-solid: #7C6A58;
+    --accent-solid-hover: #675747;
+    --accent-fg: #FFFFFF;
+    --accent-subtle: rgba(124, 106, 88, 0.12);
+    --accent-ring: rgba(124, 106, 88, 0.32);
+    --accent-text: #6B5A49;
+  }
+  .dark[data-accent="warm-titanium"] {
+    --accent-solid: #C6B5A1;
+    --accent-solid-hover: #D8C9B7;
+    --accent-fg: #12100E;
+    --accent-subtle: rgba(198, 181, 161, 0.15);
+    --accent-ring: rgba(198, 181, 161, 0.34);
+    --accent-text: #D6C7B5;
+  }
+
+  [data-accent="forest-emerald"] {
+    --accent-solid: #166534;
+    --accent-solid-hover: #14532D;
+    --accent-fg: #FFFFFF;
+    --accent-subtle: rgba(22, 101, 52, 0.11);
+    --accent-ring: rgba(22, 101, 52, 0.3);
+    --accent-text: #166534;
+  }
+  .dark[data-accent="forest-emerald"] {
+    --accent-solid: #34D399;
+    --accent-solid-hover: #6EE7B7;
+    --accent-fg: #061A12;
+    --accent-subtle: rgba(52, 211, 153, 0.15);
+    --accent-ring: rgba(52, 211, 153, 0.35);
+    --accent-text: #6EE7B7;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  code, pre, kbd, .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+/* Snappy macOS Sequoia transition timing */
+.ease-macos {
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-duration: 135ms;
+}
+
+/* Accent helpers */
+.bg-accent {
+  background-color: var(--accent-solid);
+  color: var(--accent-fg);
+}
+.bg-accent:hover {
+  background-color: var(--accent-solid-hover);
+}
+.bg-accent-subtle {
+  background-color: var(--accent-subtle);
+}
+.text-accent {
+  color: var(--accent-text);
+}
+.ring-accent {
+  --tw-ring-color: var(--accent-ring);
+}
+
+/* Subtle 3-bar equalizer animation (compositor-only transform) */
+@keyframes eq-bar-1 {
+  0%, 100% { transform: scaleY(0.32); }
+  50% { transform: scaleY(0.95); }
+}
+@keyframes eq-bar-2 {
+  0%, 100% { transform: scaleY(0.88); }
+  45% { transform: scaleY(0.28); }
+}
+@keyframes eq-bar-3 {
+  0%, 100% { transform: scaleY(0.45); }
+  60% { transform: scaleY(0.82); }
+}
+
+.eq-bar-1 {
+  animation: eq-bar-1 880ms cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  transform-origin: bottom;
+}
+.eq-bar-2 {
+  animation: eq-bar-2 720ms cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  transform-origin: bottom;
+}
+.eq-bar-3 {
+  animation: eq-bar-3 960ms cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  transform-origin: bottom;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eq-bar-1, .eq-bar-2, .eq-bar-3 {
+    animation: none;
+    transform: scaleY(0.65);
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

@@ -1,0 +1,292 @@
+import React, { useState } from 'react';
+import { Check, Copy, Download, Terminal } from 'lucide-react';
+import {
+  ACCENT_PALETTES,
+  ICON_STYLES,
+  type AccentPaletteId,
+  type IconStyleId,
+} from '../utils/browserEngine';
+import { BrandMark } from './BrandMark';
+
+interface DownloadAndSourceSectionProps {
+  theme: 'dark' | 'light';
+  iconStyle: IconStyleId;
+  accentPalette: AccentPaletteId;
+  onSelectIconStyle: (style: IconStyleId) => void;
+  onSelectAccentPalette: (accent: AccentPaletteId) => void;
+  onOpenDownload: () => void;
+}
+
+const BUILD_COMMANDS = `git clone https://github.com/prismslash/sequoia-browser.git
+cd sequoia-browser
+brew install xcodegen
+xcodegen generate
+xcodebuild -scheme SequoiaBrowser -configuration Release -arch arm64`;
+
+const STACK_ITEMS = [
+  { name: 'Swift 6', role: 'Strict concurrency, zero data races' },
+  { name: 'SwiftUI + AppKit', role: 'Native vibrancy, NSWindow & WKWebView reparenting' },
+  { name: 'Apple WebKit', role: 'System WKWebView & C++ WKContentRuleList shield' },
+  { name: 'GRDB.swift v7 (MIT)', role: 'Local SQLite FTS5 sub-10ms search & persistence' },
+  { name: 'XcodeGen', role: 'Clean, reproducible YAML project generation' },
+  { name: 'EasyList + EasyPrivacy', role: 'Pre-compiled native ad & tracker rule lists' },
+];
+
+export const DownloadAndSourceSection: React.FC<DownloadAndSourceSectionProps> = ({
+  theme,
+  iconStyle,
+  accentPalette,
+  onSelectIconStyle,
+  onSelectAccentPalette,
+  onOpenDownload,
+}) => {
+  const [sourceTab, setSourceTab] = useState<'build' | 'stack' | 'spec'>('build');
+  const [copiedCmd, setCopiedCmd] = useState(false);
+
+  const handleCopyCommand = async () => {
+    try {
+      await navigator.clipboard.writeText(BUILD_COMMANDS);
+    } catch {
+      // Fallback for non-secure contexts
+    }
+    setCopiedCmd(true);
+    setTimeout(() => setCopiedCmd(false), 1800);
+  };
+
+  return (
+    <section
+      id="open-source"
+      className="scroll-mt-16 border-t border-[rgba(15,23,42,0.08)] dark:border-[rgba(255,255,255,0.08)] py-20 sm:py-28"
+    >
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 space-y-12">
+        {/* Primary Frosted Download & Build-from-Source Card */}
+        <div className="rounded-[14px] border border-[rgba(15,23,42,0.09)] dark:border-[rgba(255,255,255,0.09)] bg-white dark:bg-[#141519] p-6 sm:p-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            {/* Left: Direct DMG Download */}
+            <div className="lg:col-span-5 space-y-5">
+              <div className="flex items-center gap-3.5">
+                <BrandMark styleId={iconStyle} size={48} />
+                <div>
+                  <h2 className="text-[24px] sm:text-[28px] font-semibold tracking-[-0.03em] text-[#111318] dark:text-[#F4F4F6]">
+                    Download Prism Slash
+                  </h2>
+                  <p className="text-[13px] text-[#525866] dark:text-[#A1A1AA]">
+                    Apple Silicon M1–M4 · macOS 15 Sequoia+ · 18.4 MB
+                  </p>
+                </div>
+              </div>
+
+              <p className="text-[14.5px] leading-relaxed text-[#525866] dark:text-[#A1A1AA]">
+                100% free and MIT-licensed. Zero paid SDKs, zero analytics, zero login walls. Download the native arm64 disk image or compile directly from source in under 30 seconds.
+              </p>
+
+              <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={onOpenDownload}
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-accent px-5 text-[14px] font-medium whitespace-nowrap transition-colors ease-macos cursor-pointer focus-visible:outline-none focus-visible:ring-2 ring-accent"
+                >
+                  <Download className="h-4 w-4" />
+                  <span>Download SequoiaBrowser-arm64.dmg</span>
+                </button>
+                <div className="flex items-center justify-between text-[12px] font-mono text-[#525866] dark:text-[#A1A1AA] px-1">
+                  <span>MIT License · Open Source</span>
+                  <span className="tabular-nums">SHA-256 verified</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Build from Source & Transparent Stack Tabs */}
+            <div id="architecture-spec" className="lg:col-span-7 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div
+                  role="tablist"
+                  aria-label="Open-source build details"
+                  className="inline-flex items-center gap-1 rounded-[9px] border border-[rgba(15,23,42,0.09)] dark:border-[rgba(255,255,255,0.09)] bg-[#F7F8FA] dark:bg-[#0E1015] p-1"
+                >
+                  {(
+                    [
+                      { id: 'build', label: 'Build from Source' },
+                      { id: 'stack', label: 'Open-Source Stack' },
+                      { id: 'spec', label: 'Architecture Spec' },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.id}
+                      role="tab"
+                      type="button"
+                      aria-selected={sourceTab === tab.id}
+                      onClick={() => setSourceTab(tab.id)}
+                      className={`rounded-[6px] px-3 py-1.5 text-[12px] font-medium whitespace-nowrap transition-colors ease-macos cursor-pointer ${
+                        sourceTab === tab.id
+                          ? 'bg-white dark:bg-[#1D202A] text-[#111318] dark:text-[#F4F4F6] shadow-2xs'
+                          : 'text-[#525866] dark:text-[#A1A1AA] hover:text-[#111318] dark:hover:text-[#F4F4F6]'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+
+                {sourceTab === 'build' && (
+                  <button
+                    type="button"
+                    onClick={handleCopyCommand}
+                    className="inline-flex items-center gap-1.5 rounded-[7px] border border-[rgba(15,23,42,0.09)] dark:border-[rgba(255,255,255,0.09)] px-2.5 py-1 text-[12px] font-medium text-[#525866] dark:text-[#A1A1AA] hover:text-[#111318] dark:hover:text-[#F4F4F6] transition-colors ease-macos cursor-pointer"
+                  >
+                    {copiedCmd ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-accent" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        <span>Copy commands</span>
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
+
+              {sourceTab === 'build' && (
+                <div className="rounded-[10px] border border-[rgba(15,23,42,0.09)] dark:border-[rgba(255,255,255,0.09)] bg-[#F7F8FA] dark:bg-[#0B0C10] p-4 overflow-x-auto">
+                  <div className="flex items-center gap-2 text-[11.5px] font-mono text-[#525866] dark:text-[#A1A1AA] mb-2.5">
+                    <Terminal className="h-3.5 w-3.5" />
+                    <span>macOS 15 Sequoia · Xcode 16+ · Swift 6</span>
+                  </div>
+                  <pre className="font-mono text-[12.5px] leading-[1.7] text-[#111318] dark:text-[#E4E6EC] whitespace-pre">
+                    <code>{BUILD_COMMANDS}</code>
+                  </pre>
+                </div>
+              )}
+
+              {sourceTab === 'stack' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {STACK_ITEMS.map((item) => (
+                    <div
+                      key={item.name}
+                      className="rounded-[10px] border border-[rgba(15,23,42,0.08)] dark:border-[rgba(255,255,255,0.08)] bg-[#F7F8FA] dark:bg-[#0E1015] p-3.5"
+                    >
+                      <div className="font-mono text-[12.5px] font-semibold text-[#111318] dark:text-[#F4F4F6]">
+                        {item.name}
+                      </div>
+                      <div className="mt-1 text-[12.5px] text-[#525866] dark:text-[#A1A1AA]">
+                        {item.role}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {sourceTab === 'spec' && (
+                <div className="rounded-[10px] border border-[rgba(15,23,42,0.08)] dark:border-[rgba(255,255,255,0.08)] bg-[#F7F8FA] dark:bg-[#0E1015] p-4 space-y-3 text-[13px] text-[#525866] dark:text-[#A1A1AA]">
+                  <p>
+                    <strong className="text-[#111318] dark:text-[#F4F4F6]">Tab Reparenting Engine:</strong>{' '}
+                    A single persistent <code className="font-mono text-[12px]">WKWebViewHostController</code> retains live web views in memory while SwiftUI transitions the chrome between sidebar (216px), compact top (42px), and classic top (36px + 38px).
+                  </p>
+                  <p>
+                    <strong className="text-[#111318] dark:text-[#F4F4F6]">Zero-Latency Search:</strong>{' '}
+                    Local browsing history and bookmarks are tokenized into a WAL-mode SQLite FTS5 database via <code className="font-mono text-[12px]">GRDB.swift</code>, keeping 99th-percentile queries under 10 ms.
+                  </p>
+                  <p>
+                    <strong className="text-[#111318] dark:text-[#F4F4F6]">Space Isolation &amp; Audio:</strong>{' '}
+                    Every Space maps to a dedicated UUID-keyed <code className="font-mono text-[12px]">WKWebsiteDataStore</code>. The built-in player uses <code className="font-mono text-[12px]">AVAudioEngine</code> and hooks macOS hardware media keys via <code className="font-mono text-[12px]">MPRemoteCommandCenter</code>.
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Community Icon Styles & Native Accent Palettes Studio Switcher */}
+        <div
+          id="studio"
+          className="rounded-[14px] border border-[rgba(15,23,42,0.09)] dark:border-[rgba(255,255,255,0.09)] bg-white dark:bg-[#141519] p-6 sm:p-8"
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* 4 Open-Source Community Icon Styles */}
+            <div className="lg:col-span-7 space-y-4">
+              <div>
+                <h3 className="text-[16px] font-semibold tracking-[-0.015em] text-[#111318] dark:text-[#F4F4F6]">
+                  Community Icon Styles
+                </h3>
+                <p className="text-[13px] text-[#525866] dark:text-[#A1A1AA]">
+                  Select an open-source macOS dock icon—updates the live app mark across this page.
+                </p>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {ICON_STYLES.map((style) => {
+                  const active = iconStyle === style.id;
+                  return (
+                    <button
+                      key={style.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => onSelectIconStyle(style.id)}
+                      className={`flex flex-col items-center gap-2.5 rounded-[10px] border p-3.5 text-center transition-all ease-macos cursor-pointer focus-visible:outline-none focus-visible:ring-2 ring-accent ${
+                        active
+                          ? 'border-[rgba(15,23,42,0.24)] dark:border-[rgba(255,255,255,0.26)] bg-[#F7F8FA] dark:bg-[#1B1E27]'
+                          : 'border-[rgba(15,23,42,0.08)] dark:border-[rgba(255,255,255,0.08)] hover:bg-black/[0.02] dark:hover:bg-white/[0.03]'
+                      }`}
+                    >
+                      <BrandMark styleId={style.id} size={42} />
+                      <div>
+                        <div className="text-[12.5px] font-semibold text-[#111318] dark:text-[#F4F4F6]">
+                          {style.name}
+                        </div>
+                        <div className="text-[11px] text-[#525866] dark:text-[#A1A1AA]">
+                          {style.tagline}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 5 Native Accent Palettes */}
+            <div className="lg:col-span-5 space-y-4">
+              <div>
+                <h3 className="text-[16px] font-semibold tracking-[-0.015em] text-[#111318] dark:text-[#F4F4F6]">
+                  Native Accent Palettes
+                </h3>
+                <p className="text-[13px] text-[#525866] dark:text-[#A1A1AA]">
+                  Calibrated for both Sequoia Dark and Light appearances.
+                </p>
+              </div>
+              <div className="space-y-1.5">
+                {ACCENT_PALETTES.map((palette) => {
+                  const active = accentPalette === palette.id;
+                  const swatchColor = theme === 'dark' ? palette.swatchDark : palette.swatchLight;
+                  return (
+                    <button
+                      key={palette.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => onSelectAccentPalette(palette.id)}
+                      className={`w-full flex items-center justify-between gap-3 rounded-[9px] border px-3.5 py-2 text-left transition-all ease-macos cursor-pointer focus-visible:outline-none focus-visible:ring-2 ring-accent ${
+                        active
+                          ? 'border-[rgba(15,23,42,0.22)] dark:border-[rgba(255,255,255,0.24)] bg-[#F7F8FA] dark:bg-[#1B1E27]'
+                          : 'border-[rgba(15,23,42,0.07)] dark:border-[rgba(255,255,255,0.07)] hover:bg-black/[0.02] dark:hover:bg-white/[0.03]'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5 text-[13px] font-medium text-[#111318] dark:text-[#F4F4F6]">
+                        <span
+                          className="h-3.5 w-3.5 rounded-full border border-black/15 dark:border-white/20 shrink-0"
+                          style={{ backgroundColor: swatchColor }}
+                        />
+                        <span>{palette.name}</span>
+                      </span>
+                      {active && <Check className="h-3.5 w-3.5 text-accent shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};

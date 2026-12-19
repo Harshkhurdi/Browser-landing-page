@@ -1,0 +1,6 @@
+{
+  "name": "Prism Slash — Native macOS Sequoia Browser",
+  "description": "A calm, instant, open-source web browser built natively for macOS Sequoia in Swift 6, SwiftUI, AppKit, and Apple WebKit.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
