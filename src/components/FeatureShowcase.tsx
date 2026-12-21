@@ -275,6 +275,10 @@ export const FeatureShowcase: React.FC<FeatureShowcaseProps> = ({
               <img
                 src={currentTrack.coverPath}
                 alt={localAudioFileName || currentTrack.title}
+                width={96}
+                height={96}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="h-20 w-20 sm:h-24 sm:w-24 rounded-[10px] object-cover border border-[rgba(15,23,42,0.1)] dark:border-[rgba(255,255,255,0.1)] shrink-0"
               />
@@ -411,6 +415,10 @@ export const FeatureShowcase: React.FC<FeatureShowcaseProps> = ({
                     <img
                       src={track.coverPath}
                       alt={track.title}
+                      width={32}
+                      height={32}
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="h-8 w-8 rounded-[6px] object-cover shrink-0"
                     />

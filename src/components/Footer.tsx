@@ -7,6 +7,7 @@ interface FooterProps {
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
   iconStyle: IconStyleId;
+  sourceRepoUrl: string;
   onOpenDownload: () => void;
 }
 
@@ -14,6 +15,7 @@ export const Footer: React.FC<FooterProps> = ({
   theme,
   onToggleTheme,
   iconStyle,
+  sourceRepoUrl,
   onOpenDownload,
 }) => {
   const [showLicense, setShowLicense] = useState(false);
@@ -43,7 +45,9 @@ export const Footer: React.FC<FooterProps> = ({
               Download
             </button>
             <a
-              href="#open-source"
+              href={sourceRepoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               className="hover:text-[#111318] dark:hover:text-[#F4F4F6] transition-colors ease-macos"
             >
               GitHub

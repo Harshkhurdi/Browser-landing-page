@@ -1,27 +1,28 @@
 import React, { useState } from 'react';
-import { Check, Copy, Download, Terminal } from 'lucide-react';
+import { Check, Copy, Download, Laptop, Smartphone, Terminal } from 'lucide-react';
 import {
   ACCENT_PALETTES,
   ICON_STYLES,
   type AccentPaletteId,
   type IconStyleId,
 } from '../utils/browserEngine';
+import { PLATFORM_INFO, type DownloadPlatformId } from '../utils/osDetect';
+import type { ReleaseManifest } from '../utils/releases';
 import { BrandMark } from './BrandMark';
 
 interface DownloadAndSourceSectionProps {
   theme: 'dark' | 'light';
   iconStyle: IconStyleId;
   accentPalette: AccentPaletteId;
+  release: ReleaseManifest;
+  selectedPlatform: DownloadPlatformId;
+  onSelectPlatform: (platform: DownloadPlatformId) => void;
   onSelectIconStyle: (style: IconStyleId) => void;
   onSelectAccentPalette: (accent: AccentPaletteId) => void;
   onOpenDownload: () => void;
 }
 
-const BUILD_COMMANDS = `git clone https://github.com/prismslash/sequoia-browser.git
-cd sequoia-browser
-brew install xcodegen
-xcodegen generate
-xcodebuild -scheme SequoiaBrowser -configuration Release -arch arm64`;
+const PLATFORMS: DownloadPlatformId[] = ['macos', 'ios', 'android'];
 
 const STACK_ITEMS = [
   { name: 'Swift 6', role: 'Strict concurrency, zero data races' },
@@ -36,6 +37,9 @@ export const DownloadAndSourceSection: React.FC<DownloadAndSourceSectionProps> =
   theme,
   iconStyle,
   accentPalette,
+  release,
+  selectedPlatform,
+  onSelectPlatform,
   onSelectIconStyle,
   onSelectAccentPalette,
   onOpenDownload,
@@ -43,9 +47,16 @@ export const DownloadAndSourceSection: React.FC<DownloadAndSourceSectionProps> =
   const [sourceTab, setSourceTab] = useState<'build' | 'stack' | 'spec'>('build');
   const [copiedCmd, setCopiedCmd] = useState(false);
 
+  const artifact = release.artifacts[selectedPlatform];
+  const buildCommands = `git clone ${release.sourceRepoUrl}.git
+cd ${release.sourceRepoUrl.split('/').pop() || 'sequoia-browser'}
+brew install xcodegen
+xcodegen generate
+xcodebuild -scheme SequoiaBrowser -configuration Release -arch arm64`;
+
   const handleCopyCommand = async () => {
     try {
-      await navigator.clipboard.writeText(BUILD_COMMANDS);
+      await navigator.clipboard.writeText(buildCommands);
     } catch {
       // Fallback for non-secure contexts
     }
@@ -62,7 +73,7 @@ export const DownloadAndSourceSection: React.FC<DownloadAndSourceSectionProps> =
         {/* Primary Frosted Download & Build-from-Source Card */}
         <div className="rounded-[14px] border border-[rgba(15,23,42,0.09)] dark:border-[rgba(255,255,255,0.09)] bg-white dark:bg-[#141519] p-6 sm:p-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-            {/* Left: Direct DMG Download */}
+            {/* Left: Multi-OS Direct Download */}
             <div className="lg:col-span-5 space-y-5">
               <div className="flex items-center gap-3.5">
                 <BrandMark styleId={iconStyle} size={48} />
@@ -70,14 +81,43 @@ export const DownloadAndSourceSection: React.FC<DownloadAndSourceSectionProps> =
                   <h2 className="text-[24px] sm:text-[28px] font-semibold tracking-[-0.03em] text-[#111318] dark:text-[#F4F4F6]">
                     Download Prism Slash
                   </h2>
-                  <p className="text-[13px] text-[#525866] dark:text-[#A1A1AA]">
-                    Apple Silicon M1–M4 · macOS 15 Sequoia+ · 18.4 MB
+                  <p className="text-[13px] text-[#525866] dark:text-[#A1A1AA] tabular-nums">
+                    v{release.version} · {artifact.minOs} · {artifact.sizeLabel}
                   </p>
                 </div>
               </div>
 
+              {/* Clean Segmented Platform Selector */}
+              <div
+                role="tablist"
+                aria-label="Select target operating system"
+                className="grid grid-cols-3 gap-1 rounded-[9px] border border-[rgba(15,23,42,0.09)] dark:border-[rgba(255,255,255,0.09)] bg-[#F7F8FA] dark:bg-[#0E1015] p-1"
+              >
+                {PLATFORMS.map((pid) => {
+                  const active = selectedPlatform === pid;
+                  const Icon = pid === 'macos' ? Laptop : Smartphone;
+                  return (
+                    <button
+                      key={pid}
+                      role="tab"
+                      type="button"
+                      aria-selected={active}
+                      onClick={() => onSelectPlatform(pid)}
+                      className={`inline-flex items-center justify-center gap-1.5 rounded-[6px] px-2.5 py-1.5 text-[12px] font-medium whitespace-nowrap transition-colors ease-macos cursor-pointer focus-visible:outline-none focus-visible:ring-2 ring-accent ${
+                        active
+                          ? 'bg-white dark:bg-[#1D202A] text-[#111318] dark:text-[#F4F4F6] shadow-2xs'
+                          : 'text-[#525866] dark:text-[#A1A1AA] hover:text-[#111318] dark:hover:text-[#F4F4F6]'
+                      }`}
+                    >
+                      <Icon className="h-3.5 w-3.5 shrink-0" />
+                      <span>{PLATFORM_INFO[pid].shortName}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
               <p className="text-[14.5px] leading-relaxed text-[#525866] dark:text-[#A1A1AA]">
-                100% free and MIT-licensed. Zero paid SDKs, zero analytics, zero login walls. Download the native arm64 disk image or compile directly from source in under 30 seconds.
+                100% free and MIT-licensed. Zero paid SDKs, zero analytics, zero login walls. Download the native {artifact.architecture} release or compile directly from source in under 30 seconds.
               </p>
 
               <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 pt-1">
@@ -86,8 +126,8 @@ export const DownloadAndSourceSection: React.FC<DownloadAndSourceSectionProps> =
                   onClick={onOpenDownload}
                   className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-accent px-5 text-[14px] font-medium whitespace-nowrap transition-colors ease-macos cursor-pointer focus-visible:outline-none focus-visible:ring-2 ring-accent"
                 >
-                  <Download className="h-4 w-4" />
-                  <span>Download SequoiaBrowser-arm64.dmg</span>
+                  <Download className="h-4 w-4 shrink-0" />
+                  <span className="truncate">Download {artifact.fileName}</span>
                 </button>
                 <div className="flex items-center justify-between text-[12px] font-mono text-[#525866] dark:text-[#A1A1AA] px-1">
                   <span>MIT License · Open Source</span>
@@ -156,7 +196,7 @@ export const DownloadAndSourceSection: React.FC<DownloadAndSourceSectionProps> =
                     <span>macOS 15 Sequoia · Xcode 16+ · Swift 6</span>
                   </div>
                   <pre className="font-mono text-[12.5px] leading-[1.7] text-[#111318] dark:text-[#E4E6EC] whitespace-pre">
-                    <code>{BUILD_COMMANDS}</code>
+                    <code>{buildCommands}</code>
                   </pre>
                 </div>
               )}

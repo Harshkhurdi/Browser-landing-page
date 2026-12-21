@@ -104,13 +104,21 @@ export interface CommandSearchResponse {
   queryTimeMs: number;
 }
 
+export function withBasePath(relativePath: string): string {
+  const rawBase =
+    (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/';
+  const normalizedBase = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+  const cleanRel = relativePath.replace(/^\/+/, '');
+  return `${normalizedBase}${cleanRel}`;
+}
+
 export const GENERATED_ASSETS = {
-  backdropDark: '/src/assets/images/sequoia_backdrop_dark_1797701960916.jpg',
-  backdropLight: '/src/assets/images/sequoia_backdrop_light_1797701961633.jpg',
-  albumGlassHorizon: '/src/assets/images/album_glass_horizon_1797701962545.jpg',
-  albumAlabasterLight: '/src/assets/images/album_alabaster_light_1797701963676.jpg',
-  albumOpticalDrift: '/src/assets/images/album_optical_drift_1797701964168.jpg',
-  albumMidnightSilk: '/src/assets/images/album_midnight_silk_1797701964002.jpg',
+  backdropDark: withBasePath('src/assets/images/sequoia_backdrop_dark_1797701960916.jpg'),
+  backdropLight: withBasePath('src/assets/images/sequoia_backdrop_light_1797701961633.jpg'),
+  albumGlassHorizon: withBasePath('src/assets/images/album_glass_horizon_1797701962545.jpg'),
+  albumAlabasterLight: withBasePath('src/assets/images/album_alabaster_light_1797701963676.jpg'),
+  albumOpticalDrift: withBasePath('src/assets/images/album_optical_drift_1797701964168.jpg'),
+  albumMidnightSilk: withBasePath('src/assets/images/album_midnight_silk_1797701964002.jpg'),
 } as const;
 
 export const BROWSER_SPACES: BrowserSpace[] = [

@@ -7,6 +7,8 @@ interface TopNavProps {
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
   iconStyle: IconStyleId;
+  downloadCtaLabel: string;
+  sourceRepoUrl: string;
   onOpenDownload: () => void;
 }
 
@@ -14,6 +16,8 @@ export const TopNav: React.FC<TopNavProps> = ({
   theme,
   onToggleTheme,
   iconStyle,
+  downloadCtaLabel,
+  sourceRepoUrl,
   onOpenDownload,
 }) => {
   return (
@@ -72,8 +76,10 @@ export const TopNav: React.FC<TopNavProps> = ({
           </button>
 
           <a
-            href="#open-source"
-            aria-label="View Prism Slash source code"
+            href={sourceRepoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View Prism Slash source code on GitHub"
             className="hidden sm:flex h-8 items-center gap-1.5 rounded-[9px] border border-[rgba(15,23,42,0.09)] dark:border-[rgba(255,255,255,0.09)] bg-white/80 dark:bg-[#141519]/90 px-2.5 text-[12.5px] font-medium text-[#525866] dark:text-[#A1A1AA] hover:text-[#111318] dark:hover:text-[#F4F4F6] transition-colors ease-macos whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 ring-accent"
           >
             <Github className="h-3.5 w-3.5" />
@@ -85,7 +91,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             onClick={onOpenDownload}
             className="h-8 rounded-[9px] bg-accent px-3.5 text-[12.5px] font-medium whitespace-nowrap shrink-0 transition-colors ease-macos cursor-pointer focus-visible:outline-none focus-visible:ring-2 ring-accent"
           >
-            Download for Mac
+            {downloadCtaLabel}
           </button>
         </div>
       </div>

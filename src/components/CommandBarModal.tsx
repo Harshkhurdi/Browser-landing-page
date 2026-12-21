@@ -31,7 +31,9 @@ export const CommandBarModal: React.FC<CommandBarModalProps> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const searchResponse = useMemo(
     () => searchCommandBar(query, tabs, MOCK_HISTORY_ENTRIES),
@@ -39,13 +41,18 @@ export const CommandBarModal: React.FC<CommandBarModalProps> = ({
   );
 
   useEffect(() => {
-    if (isOpen) {
-      setQuery('');
-      setSelectedIndex(0);
-      requestAnimationFrame(() => {
-        inputRef.current?.focus();
-      });
-    }
+    if (!isOpen) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    setQuery('');
+    setSelectedIndex(0);
+    requestAnimationFrame(() => {
+      inputRef.current?.focus();
+    });
+    return () => {
+      if (previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
+        previousFocusRef.current.focus();
+      }
+    };
   }, [isOpen]);
 
   useEffect(() => {
@@ -58,6 +65,22 @@ export const CommandBarModal: React.FC<CommandBarModalProps> = ({
       if (e.key === 'Escape') {
         e.preventDefault();
         onClose();
+      } else if (e.key === 'Tab' && dialogRef.current) {
+        const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input, [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey) {
+          if (document.activeElement === first || !dialogRef.current.contains(document.activeElement)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (document.activeElement === last || !dialogRef.current.contains(document.activeElement)) {
+          e.preventDefault();
+          first.focus();
+        }
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
         setSelectedIndex((prev) =>
@@ -102,7 +125,10 @@ export const CommandBarModal: React.FC<CommandBarModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-[600px] overflow-hidden rounded-[14px] border border-[rgba(15,23,42,0.14)] dark:border-[rgba(255,255,255,0.14)] bg-white/94 dark:bg-[#141519]/94 backdrop-blur-2xl shadow-[0_32px_90px_-20px_rgba(0,0,0,0.65)]">
+      <div
+        ref={dialogRef}
+        className="w-full max-w-[600px] overflow-hidden rounded-[14px] border border-[rgba(15,23,42,0.14)] dark:border-[rgba(255,255,255,0.14)] bg-white/94 dark:bg-[#141519]/94 backdrop-blur-2xl shadow-[0_32px_90px_-20px_rgba(0,0,0,0.65)]"
+      >
         {/* Search Input Row */}
         <div className="flex items-center gap-3 border-b border-[rgba(15,23,42,0.09)] dark:border-[rgba(255,255,255,0.09)] px-4 py-3.5">
           <Search className="h-4 w-4 text-[#525866] dark:text-[#A1A1AA] shrink-0" />

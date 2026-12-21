@@ -210,6 +210,10 @@ export const InteractiveBrowserPreview: React.FC<InteractiveBrowserPreviewProps>
               <img
                 src={currentTrack.coverPath}
                 alt={activeTab.title}
+                width={80}
+                height={80}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="h-20 w-20 rounded-[10px] object-cover border border-[rgba(15,23,42,0.09)] dark:border-[rgba(255,255,255,0.09)] shrink-0"
               />
@@ -389,7 +393,7 @@ export const InteractiveBrowserPreview: React.FC<InteractiveBrowserPreviewProps>
   return (
     <div className="w-full space-y-4">
       {/* Prominent Flagship Control Bar: Move Tabs to Top */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-0.5">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 px-0.5">
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
           <span className="text-[12.5px] font-medium text-[#525866] dark:text-[#A1A1AA] shrink-0">
             Move Tabs to Top:
@@ -431,18 +435,36 @@ export const InteractiveBrowserPreview: React.FC<InteractiveBrowserPreviewProps>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 text-[12px] text-[#525866] dark:text-[#A1A1AA]">
-          <span className="font-mono tabular-nums" data-testid="reparent-status">
-            {session.reloadCount} reloads · Live WKWebView
-          </span>
-          <span aria-hidden="true" className="hidden sm:inline">·</span>
+        <div className="flex items-center justify-between lg:justify-end gap-1 rounded-[10px] border border-[rgba(15,23,42,0.09)] dark:border-[rgba(255,255,255,0.09)] bg-white/85 dark:bg-[#141519]/90 p-1 backdrop-blur-md w-full sm:w-auto self-start lg:self-auto">
+          <div
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11.5px] sm:text-[12px] whitespace-nowrap"
+            data-testid="reparent-status"
+          >
+            <span className="font-medium tabular-nums text-[#111318] dark:text-[#F4F4F6]">
+              {session.reloadCount} {session.reloadCount === 1 ? 'reload' : 'reloads'}
+            </span>
+            <span aria-hidden="true" className="text-[#525866]/45 dark:text-[#A1A1AA]/40">
+              ·
+            </span>
+            <span className="text-[#525866] dark:text-[#A1A1AA]">
+              Live WKWebView
+            </span>
+          </div>
+
+          <span
+            aria-hidden="true"
+            className="h-4 w-px bg-[rgba(15,23,42,0.09)] dark:bg-[rgba(255,255,255,0.09)] shrink-0"
+          />
+
           <button
             type="button"
             onClick={onOpenCommandBar}
-            className="hidden sm:inline-flex items-center gap-1 font-medium text-[#111318] dark:text-[#F4F4F6] hover:text-accent transition-colors ease-macos cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-[7px] px-2.5 py-1.5 text-[11.5px] sm:text-[12px] font-medium text-[#111318] dark:text-[#F4F4F6] hover:bg-[#111318]/[0.05] dark:hover:bg-white/[0.07] active:bg-[#111318]/[0.09] dark:active:bg-white/[0.11] transition-colors ease-macos whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 ring-accent shrink-0"
           >
             <span>Command Bar</span>
-            <kbd className="font-mono text-[11px] opacity-75">⌘K</kbd>
+            <kbd className="inline-flex items-center justify-center rounded-[5px] border border-[rgba(15,23,42,0.11)] dark:border-[rgba(255,255,255,0.12)] bg-[#F4F5F8] dark:bg-[#1B1D24] px-1.5 py-[1px] font-mono text-[10.5px] font-medium leading-[15px] text-[#525866] dark:text-[#A1A1AA]">
+              ⌘K
+            </kbd>
           </button>
         </div>
       </div>
@@ -454,6 +476,10 @@ export const InteractiveBrowserPreview: React.FC<InteractiveBrowserPreviewProps>
           <img
             src={backdropSrc}
             alt="macOS Sequoia abstract glass backdrop"
+            width={1600}
+            height={900}
+            fetchPriority="high"
+            decoding="async"
             referrerPolicy="no-referrer"
             onError={() => setBackdropFailed(true)}
             className="pointer-events-none absolute inset-0 h-full w-full object-cover select-none"
@@ -463,11 +489,11 @@ export const InteractiveBrowserPreview: React.FC<InteractiveBrowserPreviewProps>
         )}
         <div className="pointer-events-none absolute inset-0 bg-white/10 dark:bg-black/20" />
 
-        {/* Live macOS Sequoia Browser Window */}
+        {/* Live macOS Sequoia Browser Window — fixed desktop height prevents CLS on Side <-> Top switch */}
         <div
           data-testid="browser-window"
           data-layout={session.layout}
-          className="relative z-10 overflow-hidden rounded-[12px] border border-[rgba(15,23,42,0.14)] dark:border-[rgba(255,255,255,0.14)] bg-[#F7F8FA]/88 dark:bg-[#141519]/88 backdrop-blur-2xl shadow-[0_24px_64px_-16px_rgba(0,0,0,0.45)] transition-all ease-macos"
+          className="relative z-10 flex flex-col md:h-[516px] overflow-hidden rounded-[12px] border border-[rgba(15,23,42,0.14)] dark:border-[rgba(255,255,255,0.14)] bg-[#F7F8FA]/88 dark:bg-[#141519]/88 backdrop-blur-2xl shadow-[0_24px_64px_-16px_rgba(0,0,0,0.45)] transition-all ease-macos"
         >
           {/* LAYOUT 1: COMPACT UNIFIED TOP BAR (42px Safari-style) */}
           {session.layout === 'compact-top' && (
@@ -728,7 +754,7 @@ export const InteractiveBrowserPreview: React.FC<InteractiveBrowserPreviewProps>
           )}
 
           {/* MAIN BROWSER BODY: Vertical Sidebar (when active) + Live Webpage Viewport */}
-          <div className="flex flex-col md:flex-row min-h-[430px]">
+          <div className="flex flex-1 min-h-[430px] flex-col md:flex-row overflow-hidden">
             {/* LAYOUT 3 (DEFAULT): 216px VERTICAL FROSTED SIDEBAR */}
             {session.layout === 'sidebar' && (
               <aside

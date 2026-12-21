@@ -3,18 +3,71 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Prism Slash — Native macOS Sequoia Browser</title>
+    <title>Prism Slash — Native macOS Sequoia Browser (macOS, iOS &amp; Android)</title>
     <meta
       name="description"
-      content="A calm, instant, open-source web browser built natively for macOS Sequoia in Swift 6, SwiftUI, AppKit, and Apple WebKit."
+      content="Under 20 MB. Cold-launches in under 400 ms. A calm, free, open-source native browser built in Swift 6 and Apple WebKit—zero Chromium bloat, zero telemetry."
     />
-    <meta property="og:title" content="Prism Slash — Native macOS Sequoia Browser" />
+    <link rel="canonical" href="https://prismslash.dev/" />
+    <meta name="theme-color" content="#0B0C10" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F7F8FA" media="(prefers-color-scheme: light)" />
+
+    <!-- Subpath-safe Favicons & Touch Icons -->
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%apple-touch-icon.png" />
+
+    <!-- OpenGraph Social Card -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Prism Slash" />
+    <meta property="og:url" content="https://prismslash.dev/" />
+    <meta
+      property="og:title"
+      content="Prism Slash — Native macOS Sequoia Browser"
+    />
     <meta
       property="og:description"
-      content="Under 20 MB. Cold-launches in under 400 ms. Built in Swift 6 and Apple WebKit with zero Chromium bloat."
+      content="Under 20 MB. Cold-launches in under 400 ms. Built in Swift 6 and Apple WebKit with zero Chromium bloat and zero telemetry."
     />
-    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://prismslash.dev/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Prism Slash — Native macOS Sequoia Web Browser"
+    />
+
+    <!-- Twitter / X Summary Large Image Card -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Prism Slash — Native macOS Sequoia Browser"
+    />
+    <meta
+      name="twitter:description"
+      content="Under 20 MB. Cold-launches in under 400 ms. Built in Swift 6 and Apple WebKit with zero Chromium bloat and zero telemetry."
+    />
+    <meta name="twitter:image" content="https://prismslash.dev/og-card.png" />
+
+    <!-- Schema.org Structured Data (SoftwareApplication) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Prism Slash",
+        "applicationCategory": "BrowserApplication",
+        "operatingSystem": "macOS 15+, iOS 18+, Android 13+",
+        "softwareVersion": "1.0.0",
+        "description": "A calm, instant, free, open-source native web browser built in Swift 6, SwiftUI, AppKit, and Apple WebKit with zero Chromium bloat and zero telemetry.",
+        "url": "https://prismslash.dev/",
+        "downloadUrl": "https://github.com/prismslash/sequoia-browser/releases/latest",
+        "license": "https://opensource.org/licenses/MIT",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
   </head>
   <body class="bg-[#F7F8FA] text-[#111318] dark:bg-[#0B0C10] dark:text-[#F4F4F6] antialiased selection:bg-black/15 dark:selection:bg-white/20">
     <div id="root"></div>

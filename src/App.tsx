@@ -21,6 +21,17 @@ import {
   type SpaceId,
   type TabLayoutMode,
 } from './utils/browserEngine';
+import {
+  detectCurrentBrowserPlatform,
+  getDefaultDownloadPlatform,
+  PLATFORM_INFO,
+  type DownloadPlatformId,
+} from './utils/osDetect';
+import {
+  DEFAULT_RELEASE,
+  fetchLatestRelease,
+  type ReleaseManifest,
+} from './utils/releases';
 
 export default function App() {
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
@@ -32,6 +43,11 @@ export default function App() {
   const [iconStyle, setIconStyle] = useState<IconStyleId>('prism-slash');
   const [accentPalette, setAccentPalette] = useState<AccentPaletteId>('monochrome');
   const [session, setSession] = useState<BrowserSessionState>(() => createInitialSessionState());
+
+  const [selectedPlatform, setSelectedPlatform] = useState<DownloadPlatformId>(() =>
+    getDefaultDownloadPlatform(detectCurrentBrowserPlatform())
+  );
+  const [release, setRelease] = useState<ReleaseManifest>(DEFAULT_RELEASE);
 
   const [isCommandBarOpen, setIsCommandBarOpen] = useState(false);
   const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false);
@@ -46,6 +62,21 @@ export default function App() {
   const localAudioUrlRef = useRef<string | null>(null);
 
   const currentTrack = AMBIENT_TRACKS[currentTrackIndex] || AMBIENT_TRACKS[0];
+  const activePlatformInfo = PLATFORM_INFO[selectedPlatform];
+  const activeArtifact = release.artifacts[selectedPlatform];
+
+  // Hydrate latest public GitHub release in the background without blocking first paint
+  useEffect(() => {
+    let active = true;
+    fetchLatestRelease().then((manifest) => {
+      if (active) {
+        setRelease(manifest);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Sync dark/light class and accent data attribute on <html>
   useEffect(() => {
@@ -385,6 +416,8 @@ export default function App() {
         theme={theme}
         onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
         iconStyle={iconStyle}
+        downloadCtaLabel={activePlatformInfo.navCtaLabel}
+        sourceRepoUrl={release.sourceRepoUrl}
         onOpenDownload={() => setIsDownloadModalOpen(true)}
       />
 
@@ -422,18 +455,20 @@ export default function App() {
                   className="inline-flex h-10 sm:h-11 items-center gap-2 rounded-[10px] bg-accent px-5 text-[13.5px] sm:text-[14px] font-medium whitespace-nowrap transition-colors ease-macos cursor-pointer focus-visible:outline-none focus-visible:ring-2 ring-accent"
                 >
                   <Download className="h-4 w-4" />
-                  <span>Download for macOS (.dmg)</span>
+                  <span>{activePlatformInfo.primaryCtaLabel}</span>
                 </button>
                 <a
-                  href="#open-source"
+                  href={release.sourceRepoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex h-10 sm:h-11 items-center gap-2 rounded-[10px] border border-[rgba(15,23,42,0.12)] dark:border-[rgba(255,255,255,0.12)] bg-white dark:bg-[#141519] px-5 text-[13.5px] sm:text-[14px] font-medium text-[#111318] dark:text-[#F4F4F6] hover:bg-black/[0.03] dark:hover:bg-white/[0.06] whitespace-nowrap transition-colors ease-macos focus-visible:outline-none focus-visible:ring-2 ring-accent"
                 >
                   <Github className="h-4 w-4" />
                   <span>View Source on GitHub</span>
                 </a>
               </div>
-              <p className="text-[12px] text-[#525866] dark:text-[#A1A1AA]">
-                Apple Silicon M1–M4 · macOS 15+ · Free
+              <p className="text-[12px] text-[#525866] dark:text-[#A1A1AA] tabular-nums">
+                v{release.version} · {activeArtifact.sizeLabel} · {activePlatformInfo.requirementLine}
               </p>
             </div>
           </div>
@@ -510,6 +545,9 @@ export default function App() {
           theme={theme}
           iconStyle={iconStyle}
           accentPalette={accentPalette}
+          release={release}
+          selectedPlatform={selectedPlatform}
+          onSelectPlatform={setSelectedPlatform}
           onSelectIconStyle={setIconStyle}
           onSelectAccentPalette={setAccentPalette}
           onOpenDownload={() => setIsDownloadModalOpen(true)}
@@ -520,6 +558,7 @@ export default function App() {
         theme={theme}
         onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
         iconStyle={iconStyle}
+        sourceRepoUrl={release.sourceRepoUrl}
         onOpenDownload={() => setIsDownloadModalOpen(true)}
       />
 
@@ -535,6 +574,9 @@ export default function App() {
         isOpen={isDownloadModalOpen}
         onClose={() => setIsDownloadModalOpen(false)}
         iconStyle={iconStyle}
+        release={release}
+        selectedPlatform={selectedPlatform}
+        onSelectPlatform={setSelectedPlatform}
       />
     </div>
   );
