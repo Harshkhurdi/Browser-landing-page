@@ -74,7 +74,7 @@ xcodebuild -scheme SequoiaBrowser -configuration Release -arch arm64`;
         <div className="rounded-[14px] border border-[rgba(15,23,42,0.09)] dark:border-[rgba(255,255,255,0.09)] bg-white dark:bg-[#141519] p-6 sm:p-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
             {/* Left: Multi-OS Direct Download */}
-            <div className="lg:col-span-5 space-y-5">
+            <div className="lg:col-span-5 min-w-0 space-y-5">
               <div className="flex items-center gap-3.5">
                 <BrandMark styleId={iconStyle} size={48} />
                 <div>
@@ -129,7 +129,7 @@ xcodebuild -scheme SequoiaBrowser -configuration Release -arch arm64`;
                   <Download className="h-4 w-4 shrink-0" />
                   <span className="truncate">Download {artifact.fileName}</span>
                 </button>
-                <div className="flex items-center justify-between text-[12px] font-mono text-[#525866] dark:text-[#A1A1AA] px-1">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px] sm:text-[12px] font-mono text-[#525866] dark:text-[#A1A1AA] px-1">
                   <span>MIT License · Open Source</span>
                   <span className="tabular-nums">SHA-256 verified</span>
                 </div>
@@ -137,18 +137,18 @@ xcodebuild -scheme SequoiaBrowser -configuration Release -arch arm64`;
             </div>
 
             {/* Right: Build from Source & Transparent Stack Tabs */}
-            <div id="architecture-spec" className="lg:col-span-7 space-y-4">
+            <div id="architecture-spec" className="lg:col-span-7 min-w-0 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div
                   role="tablist"
                   aria-label="Open-source build details"
-                  className="inline-flex items-center gap-1 rounded-[9px] border border-[rgba(15,23,42,0.09)] dark:border-[rgba(255,255,255,0.09)] bg-[#F7F8FA] dark:bg-[#0E1015] p-1"
+                  className="grid grid-cols-3 sm:inline-flex w-full sm:w-auto items-center gap-1 rounded-[9px] border border-[rgba(15,23,42,0.09)] dark:border-[rgba(255,255,255,0.09)] bg-[#F7F8FA] dark:bg-[#0E1015] p-1"
                 >
                   {(
                     [
-                      { id: 'build', label: 'Build from Source' },
-                      { id: 'stack', label: 'Open-Source Stack' },
-                      { id: 'spec', label: 'Architecture Spec' },
+                      { id: 'build', label: 'Build from Source', shortLabel: 'Build' },
+                      { id: 'stack', label: 'Open-Source Stack', shortLabel: 'Stack' },
+                      { id: 'spec', label: 'Architecture Spec', shortLabel: 'Architecture' },
                     ] as const
                   ).map((tab) => (
                     <button
@@ -156,14 +156,16 @@ xcodebuild -scheme SequoiaBrowser -configuration Release -arch arm64`;
                       role="tab"
                       type="button"
                       aria-selected={sourceTab === tab.id}
+                      aria-label={tab.label}
                       onClick={() => setSourceTab(tab.id)}
-                      className={`rounded-[6px] px-3 py-1.5 text-[12px] font-medium whitespace-nowrap transition-colors ease-macos cursor-pointer ${
+                      className={`rounded-[6px] px-2 sm:px-3 py-1.5 text-[11.5px] sm:text-[12px] font-medium whitespace-nowrap text-center transition-colors ease-macos cursor-pointer ${
                         sourceTab === tab.id
                           ? 'bg-white dark:bg-[#1D202A] text-[#111318] dark:text-[#F4F4F6] shadow-2xs'
                           : 'text-[#525866] dark:text-[#A1A1AA] hover:text-[#111318] dark:hover:text-[#F4F4F6]'
                       }`}
                     >
-                      {tab.label}
+                      <span className="sm:hidden">{tab.shortLabel}</span>
+                      <span className="hidden sm:inline">{tab.label}</span>
                     </button>
                   ))}
                 </div>

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://prismslash.dev/sitemap.xml
+Sitemap: https://harsh-browser.vercel.app/sitemap.xml

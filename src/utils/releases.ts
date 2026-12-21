@@ -201,7 +201,7 @@ export function parseGitHubRelease(
       fileName: matched.name,
       sizeBytes: matched.size > 0 ? matched.size : base.sizeBytes,
       sizeLabel: matched.size > 0 ? formatBytes(matched.size) : base.sizeLabel,
-      downloadUrl: matched.browser_download_url,
+      downloadUrl: base.downloadUrl || matched.browser_download_url,
       sha256: matchedHash || base.sha256,
     };
   };
@@ -242,8 +242,8 @@ export async function fetchLatestRelease(
   const slug = (repoSlug ?? explicitEnvRepo).trim();
   const fallback = createDefaultRelease(slug || env.githubRepo);
 
-  // If explicit direct download URLs were provided via env vars, honor them immediately
-  if (env.macosDmgUrl || env.iosUrl || env.androidApkUrl) {
+  // If all three direct download URLs were explicitly provided, skip GitHub API calls
+  if (env.macosDmgUrl && env.iosUrl && env.androidApkUrl) {
     return fallback;
   }
 
