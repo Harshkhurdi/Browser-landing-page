@@ -14,6 +14,8 @@ class AmbientAudioEngine {
   private isPlaying = false;
   private volume = 0.45;
   private activeTrackId: string | null = null;
+  private generation = 0;
+  private stopTimer: ReturnType<typeof setTimeout> | null = null;
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -32,6 +34,12 @@ class AmbientAudioEngine {
     this.volume = volume;
     const ctx = this.ensureContext();
     if (!ctx) return false;
+
+    this.generation += 1;
+    if (this.stopTimer !== null) {
+      clearTimeout(this.stopTimer);
+      this.stopTimer = null;
+    }
 
     this.stopNodes();
 
@@ -102,6 +110,12 @@ class AmbientAudioEngine {
   }
 
   public stop(): void {
+    const stopGen = ++this.generation;
+    if (this.stopTimer !== null) {
+      clearTimeout(this.stopTimer);
+      this.stopTimer = null;
+    }
+
     if (!this.ctx || !this.masterGain) {
       this.stopNodes();
       return;
@@ -117,33 +131,37 @@ class AmbientAudioEngine {
 
     const oldOscs = this.oscillators;
     const oldLfo = this.lfo;
+    const oldLfoGain = this.lfoGain;
+    const oldFilter = this.filter;
+    const oldMasterGain = this.masterGain;
+
     this.oscillators = [];
     this.lfo = null;
+    this.lfoGain = null;
+    this.filter = null;
+    this.masterGain = null;
     this.isPlaying = false;
     this.activeTrackId = null;
 
-    setTimeout(() => {
-      oldOscs.forEach((osc) => {
-        try {
-          osc.stop();
-          osc.disconnect();
-        } catch {
-          // ignore
-        }
-      });
-      if (oldLfo) {
-        try {
-          oldLfo.stop();
-          oldLfo.disconnect();
-        } catch {
-          // ignore
-        }
+    this.stopTimer = setTimeout(() => {
+      this.stopTimer = null;
+      this.disconnectBatch(oldOscs, oldLfo, oldLfoGain, oldFilter, oldMasterGain);
+      if (this.generation === stopGen && this.ctx && this.ctx.state === 'running') {
+        this.ctx.suspend().catch(() => {
+          // ignore suspension failures
+        });
       }
     }, 240);
   }
 
-  private stopNodes(): void {
-    this.oscillators.forEach((osc) => {
+  private disconnectBatch(
+    oscs: OscillatorNode[],
+    lfo: OscillatorNode | null,
+    lfoGain: GainNode | null,
+    filter: BiquadFilterNode | null,
+    masterGain: GainNode | null
+  ): void {
+    oscs.forEach((osc) => {
       try {
         osc.stop();
         osc.disconnect();
@@ -151,14 +169,39 @@ class AmbientAudioEngine {
         // ignore
       }
     });
-    if (this.lfo) {
+    if (lfo) {
       try {
-        this.lfo.stop();
-        this.lfo.disconnect();
+        lfo.stop();
+        lfo.disconnect();
       } catch {
         // ignore
       }
     }
+    try {
+      lfoGain?.disconnect();
+    } catch {
+      // ignore
+    }
+    try {
+      filter?.disconnect();
+    } catch {
+      // ignore
+    }
+    try {
+      masterGain?.disconnect();
+    } catch {
+      // ignore
+    }
+  }
+
+  private stopNodes(): void {
+    this.disconnectBatch(
+      this.oscillators,
+      this.lfo,
+      this.lfoGain,
+      this.filter,
+      this.masterGain
+    );
     this.oscillators = [];
     this.lfo = null;
     this.lfoGain = null;

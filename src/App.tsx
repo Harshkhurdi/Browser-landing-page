@@ -10,7 +10,9 @@ import { PerformanceSection } from './components/PerformanceSection';
 import { TopNav } from './components/TopNav';
 import { ambientAudio } from './utils/ambientAudio';
 import {
+  ACCENT_PALETTES,
   AMBIENT_TRACKS,
+  ICON_STYLES,
   createInitialSessionState,
   normalizeUrlInput,
   reparentTabsPreserveState,
@@ -36,12 +38,38 @@ import {
 export default function App() {
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     if (typeof window === 'undefined') return 'dark';
-    const saved = window.localStorage.getItem('prism-theme');
-    return saved === 'light' ? 'light' : 'dark';
+    try {
+      const saved = window.localStorage.getItem('prism-theme');
+      return saved === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
   });
 
-  const [iconStyle, setIconStyle] = useState<IconStyleId>('prism-slash');
-  const [accentPalette, setAccentPalette] = useState<AccentPaletteId>('monochrome');
+  const [iconStyle, setIconStyle] = useState<IconStyleId>(() => {
+    if (typeof window === 'undefined') return 'prism-slash';
+    try {
+      const saved = window.localStorage.getItem('prism-icon');
+      return saved && ICON_STYLES.some((s) => s.id === saved)
+        ? (saved as IconStyleId)
+        : 'prism-slash';
+    } catch {
+      return 'prism-slash';
+    }
+  });
+
+  const [accentPalette, setAccentPalette] = useState<AccentPaletteId>(() => {
+    if (typeof window === 'undefined') return 'monochrome';
+    try {
+      const saved = window.localStorage.getItem('prism-accent');
+      return saved && ACCENT_PALETTES.some((a) => a.id === saved)
+        ? (saved as AccentPaletteId)
+        : 'monochrome';
+    } catch {
+      return 'monochrome';
+    }
+  });
+
   const [session, setSession] = useState<BrowserSessionState>(() => createInitialSessionState());
 
   const [selectedPlatform, setSelectedPlatform] = useState<DownloadPlatformId>(() =>
@@ -58,6 +86,7 @@ export default function App() {
   const [trackProgressSec, setTrackProgressSec] = useState(42);
   const [volume, setVolume] = useState(0.45);
   const [localAudioFileName, setLocalAudioFileName] = useState<string | null>(null);
+  const [localAudioDurationSec, setLocalAudioDurationSec] = useState<number | null>(null);
   const localAudioRef = useRef<HTMLAudioElement | null>(null);
   const localAudioUrlRef = useRef<string | null>(null);
 
@@ -95,7 +124,20 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.dataset.accent = accentPalette;
+    try {
+      window.localStorage.setItem('prism-accent', accentPalette);
+    } catch {
+      // ignore storage errors
+    }
   }, [accentPalette]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('prism-icon', iconStyle);
+    } catch {
+      // ignore storage errors
+    }
+  }, [iconStyle]);
 
   // Global macOS keyboard shortcuts: ⌘K (Command Bar), ⌘M (Music Player), ⌘, (Cycle tab layout)
   useEffect(() => {
@@ -180,6 +222,7 @@ export default function App() {
         localAudioRef.current.pause();
       }
       setLocalAudioFileName(null);
+      setLocalAudioDurationSec(null);
       setCurrentTrackIndex(idx);
       setTrackProgressSec(0);
       ambientAudio.start(AMBIENT_TRACKS[idx], volume);
@@ -229,9 +272,15 @@ export default function App() {
       localAudioUrlRef.current = objectUrl;
       const audio = new Audio(objectUrl);
       audio.volume = volume;
+      audio.onloadedmetadata = () => {
+        if (Number.isFinite(audio.duration) && audio.duration > 0) {
+          setLocalAudioDurationSec(Math.round(audio.duration));
+        }
+      };
       audio.onended = () => setIsMusicPlaying(false);
       localAudioRef.current = audio;
       setLocalAudioFileName(file.name);
+      setLocalAudioDurationSec(null);
       setTrackProgressSec(0);
       audio.play().catch(() => {});
       setIsMusicPlaying(true);
@@ -244,6 +293,7 @@ export default function App() {
       localAudioRef.current.pause();
     }
     setLocalAudioFileName(null);
+    setLocalAudioDurationSec(null);
     setIsMusicPlaying(false);
     setTrackProgressSec(0);
   }, []);
@@ -423,58 +473,52 @@ export default function App() {
 
       <main>
         {/* Hero Section + Live Interactive Browser Preview */}
-        <section className="mx-auto max-w-[1200px] px-4 sm:px-6 pt-10 sm:pt-12 pb-8">
-          <div className="mx-auto max-w-3xl text-center space-y-4">
+        <section className="mx-auto max-w-[1200px] px-3.5 sm:px-6 pt-7 sm:pt-11 lg:pt-12 pb-6 sm:pb-8">
+          <div className="mx-auto max-w-3xl text-center space-y-3.5 sm:space-y-4">
             {/* Subtle monochrome eyebrow — zero loud pills */}
-            <p className="text-[12.5px] sm:text-[13px] font-medium text-[#525866] dark:text-[#A1A1AA]">
+            <p className="text-[12px] sm:text-[13px] font-medium leading-relaxed text-[#4B5260] dark:text-[#A4A8B2] text-balance">
               Native macOS 15 Sequoia · SwiftUI + WebKit · 100% Free &amp; Open Source
             </p>
 
             {/* Bold Display Headline */}
-            <h1
-              className="text-[34px] sm:text-[48px] lg:text-[54px] font-semibold tracking-[-0.035em] leading-[1.06] text-[#111318] dark:text-[#F4F4F6]"
-              style={{ textWrap: 'balance' }}
-            >
+            <h1 className="text-[clamp(1.875rem,5.2vw,3.375rem)] font-semibold tracking-[-0.035em] leading-[1.08] sm:leading-[1.06] text-[#111318] dark:text-[#F4F4F6] text-balance">
               A calm, instant browser built natively for Mac.
             </h1>
 
             {/* Concise Subheadline */}
-            <p
-              className="mx-auto max-w-2xl text-[15px] sm:text-[16.5px] leading-[1.58] text-[#525866] dark:text-[#A1A1AA]"
-              style={{ textWrap: 'balance' }}
-            >
+            <p className="mx-auto max-w-2xl text-[14.5px] sm:text-[16.5px] leading-[1.58] text-[#4B5260] dark:text-[#A4A8B2] text-balance">
               Under 20 MB. Cold-launches in under 400 ms. Built in Swift 6 and Apple WebKit with zero Chromium bloat—designed to stay silent and cool on Apple Silicon.
             </p>
 
             {/* Primary & Secondary CTAs */}
-            <div className="pt-1 flex flex-col items-center gap-2.5">
-              <div className="flex flex-wrap items-center justify-center gap-3">
+            <div className="pt-1.5 flex flex-col items-center gap-2.5 sm:gap-3">
+              <div className="flex w-full min-[480px]:w-auto flex-col min-[480px]:flex-row items-stretch min-[480px]:items-center justify-center gap-2.5 sm:gap-3">
                 <button
                   type="button"
                   onClick={() => setIsDownloadModalOpen(true)}
-                  className="inline-flex h-10 sm:h-11 items-center gap-2 rounded-[10px] bg-accent px-5 text-[13.5px] sm:text-[14px] font-medium whitespace-nowrap transition-colors ease-macos cursor-pointer focus-visible:outline-none focus-visible:ring-2 ring-accent"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] bg-accent px-5 text-[13.5px] sm:text-[14px] font-medium whitespace-nowrap transition-colors ease-macos cursor-pointer focus-visible:outline-none focus-visible:ring-2 ring-accent"
                 >
-                  <Download className="h-4 w-4" />
+                  <Download className="h-4 w-4 shrink-0" />
                   <span>{activePlatformInfo.primaryCtaLabel}</span>
                 </button>
                 <a
                   href={release.sourceRepoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-10 sm:h-11 items-center gap-2 rounded-[10px] border border-[rgba(15,23,42,0.12)] dark:border-[rgba(255,255,255,0.12)] bg-white dark:bg-[#141519] px-5 text-[13.5px] sm:text-[14px] font-medium text-[#111318] dark:text-[#F4F4F6] hover:bg-black/[0.03] dark:hover:bg-white/[0.06] whitespace-nowrap transition-colors ease-macos focus-visible:outline-none focus-visible:ring-2 ring-accent"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] border border-[rgba(15,23,42,0.12)] dark:border-[rgba(255,255,255,0.12)] bg-white dark:bg-[#141519] px-5 text-[13.5px] sm:text-[14px] font-medium text-[#111318] dark:text-[#F4F4F6] hover:bg-black/[0.03] dark:hover:bg-white/[0.06] whitespace-nowrap transition-colors ease-macos focus-visible:outline-none focus-visible:ring-2 ring-accent"
                 >
-                  <Github className="h-4 w-4" />
+                  <Github className="h-4 w-4 shrink-0" />
                   <span>View Source on GitHub</span>
                 </a>
               </div>
-              <p className="text-[12px] text-[#525866] dark:text-[#A1A1AA] tabular-nums">
+              <p className="text-[12px] sm:text-[12.5px] leading-relaxed text-[#4B5260] dark:text-[#A4A8B2] tabular-nums text-balance">
                 v{release.version} · {activeArtifact.sizeLabel} · {activePlatformInfo.requirementLine}
               </p>
             </div>
           </div>
 
           {/* Flagship Live Interactive macOS Browser Window */}
-          <div className="mt-8 sm:mt-10">
+          <div className="mt-7 sm:mt-10">
             <InteractiveBrowserPreview
               theme={theme}
               iconStyle={iconStyle}
@@ -525,6 +569,7 @@ export default function App() {
           currentTrack={currentTrack}
           isMusicPlaying={isMusicPlaying}
           trackProgressSec={trackProgressSec}
+          trackDurationSec={localAudioFileName && localAudioDurationSec ? localAudioDurationSec : currentTrack.durationSec}
           volume={volume}
           localAudioFileName={localAudioFileName}
           onSelectTrack={handleSelectTrack}

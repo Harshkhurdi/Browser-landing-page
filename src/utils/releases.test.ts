@@ -87,3 +87,14 @@ test('fetchLatestRelease skips network call when unwired and falls back silently
   assert.equal(resOffline.source, 'static-fallback');
   assert.equal(resOffline.version, DEFAULT_RELEASE.version);
 });
+
+test('sanitizeRepoSlug and createDefaultRelease handle blank, whitespace, bare github.com, and full URLs safely', async () => {
+  const { createDefaultRelease, sanitizeRepoSlug } = await import('./releases');
+  assert.equal(sanitizeRepoSlug(''), '');
+  assert.equal(sanitizeRepoSlug('   '), '');
+  assert.equal(sanitizeRepoSlug('https://github.com/'), '');
+  assert.equal(sanitizeRepoSlug('https://github.com/harsh/prism-browser.git'), 'harsh/prism-browser');
+  assert.equal(createDefaultRelease('https://github.com/').sourceRepoUrl, 'https://github.com/prismslash/sequoia-browser');
+  assert.equal(createDefaultRelease('https://github.com/harsh/prism-browser').sourceRepoUrl, 'https://github.com/harsh/prism-browser');
+});
+

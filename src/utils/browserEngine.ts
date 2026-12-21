@@ -343,7 +343,7 @@ export const ACCENT_PALETTES: Array<{
   swatchLight: string;
 }> = [
   { id: 'monochrome', name: 'Pure Monochrome', swatchDark: '#F4F4F6', swatchLight: '#111318' },
-  { id: 'macos-blue', name: 'macOS Blue', swatchDark: '#0A84FF', swatchLight: '#007AFF' },
+  { id: 'macos-blue', name: 'macOS Blue', swatchDark: '#3B9BFF', swatchLight: '#0066D6' },
   { id: 'obsidian-cyan', name: 'Obsidian Cyan', swatchDark: '#38BDF8', swatchLight: '#0E7490' },
   { id: 'warm-titanium', name: 'Warm Titanium', swatchDark: '#C6B5A1', swatchLight: '#7C6A58' },
   { id: 'forest-emerald', name: 'Forest Emerald', swatchDark: '#34D399', swatchLight: '#166534' },

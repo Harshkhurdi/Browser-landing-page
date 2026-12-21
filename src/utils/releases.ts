@@ -31,10 +31,22 @@ interface EnvConfig {
   androidApkUrl: string;
 }
 
+const DEFAULT_REPO_SLUG = 'prismslash/sequoia-browser';
+const VALID_REPO_SLUG_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+
+export function sanitizeRepoSlug(raw?: string): string {
+  const cleaned = (raw || '')
+    .trim()
+    .replace(/^https?:\/\/github\.com\//i, '')
+    .replace(/\.git$/i, '')
+    .replace(/^\/+|\/+$/g, '');
+  return VALID_REPO_SLUG_RE.test(cleaned) ? cleaned : '';
+}
+
 function readPublicEnv(): EnvConfig {
   const env = (import.meta as { env?: Record<string, string | undefined> }).env ?? {};
   return {
-    githubRepo: (env.VITE_GITHUB_REPO || 'prismslash/sequoia-browser').trim(),
+    githubRepo: sanitizeRepoSlug(env.VITE_GITHUB_REPO) || DEFAULT_REPO_SLUG,
     macosDmgUrl: (env.VITE_MACOS_DMG_URL || '').trim(),
     iosUrl: (env.VITE_IOS_URL || '').trim(),
     androidApkUrl: (env.VITE_ANDROID_APK_URL || '').trim(),
@@ -51,9 +63,9 @@ export function formatBytes(bytes: number): string {
   return `${Math.round(kb)} KB`;
 }
 
-export function createDefaultRelease(repoSlug = 'prismslash/sequoia-browser'): ReleaseManifest {
+export function createDefaultRelease(repoSlug?: string): ReleaseManifest {
   const env = readPublicEnv();
-  const cleanRepo = (repoSlug || env.githubRepo).replace(/^https?:\/\/github\.com\//i, '').replace(/\/+$/, '');
+  const cleanRepo = sanitizeRepoSlug(repoSlug) || env.githubRepo;
   const sourceRepoUrl = `https://github.com/${cleanRepo}`;
   const releasePageUrl = `${sourceRepoUrl}/releases/latest`;
   const hasDirectEnv = Boolean(env.macosDmgUrl || env.iosUrl || env.androidApkUrl);
@@ -237,9 +249,9 @@ export async function fetchLatestRelease(
   fetchImpl: typeof fetch = fetch
 ): Promise<ReleaseManifest> {
   const rawEnv = (import.meta as { env?: Record<string, string | undefined> }).env ?? {};
-  const explicitEnvRepo = (rawEnv.VITE_GITHUB_REPO || '').trim();
+  const explicitEnvRepo = sanitizeRepoSlug(rawEnv.VITE_GITHUB_REPO);
   const env = readPublicEnv();
-  const slug = (repoSlug ?? explicitEnvRepo).trim();
+  const slug = sanitizeRepoSlug(repoSlug) || explicitEnvRepo;
   const fallback = createDefaultRelease(slug || env.githubRepo);
 
   // If all three direct download URLs were explicitly provided, skip GitHub API calls
@@ -248,7 +260,7 @@ export async function fetchLatestRelease(
   }
 
   // Only query GitHub Releases API when a repository slug has been explicitly wired
-  if (!slug || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(slug)) {
+  if (!slug) {
     return fallback;
   }
 

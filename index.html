@@ -68,6 +68,23 @@
         }
       }
     </script>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('prism-theme');
+          if (t === 'light') {
+            document.documentElement.classList.remove('dark');
+          } else {
+            document.documentElement.classList.add('dark');
+          }
+          var a = localStorage.getItem('prism-accent');
+          var valid = ['monochrome', 'macos-blue', 'obsidian-cyan', 'warm-titanium', 'forest-emerald'];
+          if (a && valid.indexOf(a) !== -1) {
+            document.documentElement.dataset.accent = a;
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body class="bg-[#F7F8FA] text-[#111318] dark:bg-[#0B0C10] dark:text-[#F4F4F6] antialiased selection:bg-black/15 dark:selection:bg-white/20">
     <div id="root"></div>

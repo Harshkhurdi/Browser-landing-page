@@ -24,22 +24,22 @@
     --accent-text: #F4F4F6;
   }
 
-  /* Native Accent Palettes */
+  /* Native Accent Palettes (all calibrated for WCAG 2.2 AA >= 4.5:1 button & text contrast) */
   [data-accent="macos-blue"] {
-    --accent-solid: #007AFF;
-    --accent-solid-hover: #0066D6;
+    --accent-solid: #0066D6;
+    --accent-solid-hover: #0053B3;
     --accent-fg: #FFFFFF;
-    --accent-subtle: rgba(0, 122, 255, 0.12);
-    --accent-ring: rgba(0, 122, 255, 0.35);
-    --accent-text: #0066D6;
+    --accent-subtle: rgba(0, 102, 214, 0.11);
+    --accent-ring: rgba(0, 102, 214, 0.36);
+    --accent-text: #005AC1;
   }
   .dark[data-accent="macos-blue"] {
-    --accent-solid: #0A84FF;
-    --accent-solid-hover: #339AFF;
-    --accent-fg: #FFFFFF;
-    --accent-subtle: rgba(10, 132, 255, 0.16);
-    --accent-ring: rgba(10, 132, 255, 0.38);
-    --accent-text: #4DA3FF;
+    --accent-solid: #3B9BFF;
+    --accent-solid-hover: #62B0FF;
+    --accent-fg: #061326;
+    --accent-subtle: rgba(59, 155, 255, 0.16);
+    --accent-ring: rgba(59, 155, 255, 0.4);
+    --accent-text: #62B0FF;
   }
 
   [data-accent="obsidian-cyan"] {
@@ -60,12 +60,12 @@
   }
 
   [data-accent="warm-titanium"] {
-    --accent-solid: #7C6A58;
-    --accent-solid-hover: #675747;
+    --accent-solid: #756351;
+    --accent-solid-hover: #605142;
     --accent-fg: #FFFFFF;
-    --accent-subtle: rgba(124, 106, 88, 0.12);
-    --accent-ring: rgba(124, 106, 88, 0.32);
-    --accent-text: #6B5A49;
+    --accent-subtle: rgba(117, 99, 81, 0.12);
+    --accent-ring: rgba(117, 99, 81, 0.32);
+    --accent-text: #635343;
   }
   .dark[data-accent="warm-titanium"] {
     --accent-solid: #C6B5A1;
@@ -96,6 +96,7 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    scroll-padding-top: 4.5rem;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -103,6 +104,15 @@
   code, pre, kbd, .font-mono {
     font-family: var(--font-mono);
   }
+}
+
+/* Hide horizontal scrollbar on compact browser tab strips without disabling touch scrolling */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Snappy macOS Sequoia transition timing */
@@ -160,6 +170,9 @@
   .eq-bar-1, .eq-bar-2, .eq-bar-3 {
     animation: none;
     transform: scaleY(0.65);
+  }
+  .ease-macos {
+    transition-duration: 0.01ms !important;
   }
   html {
     scroll-behavior: auto;

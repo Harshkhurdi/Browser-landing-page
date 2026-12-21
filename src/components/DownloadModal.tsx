@@ -63,11 +63,14 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
     };
   }, []);
 
-  // Focus management: save trigger, trap Tab inside dialog, restore focus on close
+  // Focus management + background scroll lock: save trigger, trap Tab inside dialog, restore focus on close
   useEffect(() => {
     if (!isOpen) return;
 
     previousFocusRef.current = document.activeElement as HTMLElement | null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     requestAnimationFrame(() => {
       closeButtonRef.current?.focus();
     });
@@ -101,6 +104,7 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => {
+      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKeyDown);
       if (previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
         previousFocusRef.current.focus();
@@ -138,27 +142,27 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="download-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/70 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/70 backdrop-blur-sm p-3 sm:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
         ref={dialogRef}
-        className="w-full max-w-[540px] max-h-[92vh] overflow-y-auto rounded-[14px] border border-[rgba(15,23,42,0.14)] dark:border-[rgba(255,255,255,0.14)] bg-white/95 dark:bg-[#141519]/95 backdrop-blur-2xl shadow-[0_32px_90px_-20px_rgba(0,0,0,0.65)]"
+        className="flex max-h-[calc(100dvh-1.5rem)] sm:max-h-[90dvh] w-full max-w-[540px] flex-col overflow-hidden rounded-[14px] border border-[rgba(15,23,42,0.14)] dark:border-[rgba(255,255,255,0.14)] bg-white/95 dark:bg-[#141519]/95 backdrop-blur-2xl shadow-[0_32px_90px_-20px_rgba(0,0,0,0.65)]"
       >
-        {/* macOS Sheet Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-[rgba(15,23,42,0.08)] dark:border-[rgba(255,255,255,0.08)] px-5 py-4">
+        {/* Sticky macOS Sheet Header */}
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[rgba(15,23,42,0.08)] dark:border-[rgba(255,255,255,0.08)] px-4 sm:px-5 py-3.5 sm:py-4">
           <div className="flex items-center gap-3 min-w-0">
             <BrandMark styleId={iconStyle} size={32} />
             <div className="min-w-0">
               <h3
                 id="download-modal-title"
-                className="text-[15.5px] font-semibold tracking-[-0.015em] text-[#111318] dark:text-[#F4F4F6] truncate"
+                className="text-[15px] sm:text-[15.5px] font-semibold tracking-[-0.015em] text-[#111318] dark:text-[#F4F4F6] truncate"
               >
                 {artifact.fileName}
               </h3>
-              <p className="text-[12px] text-[#525866] dark:text-[#A1A1AA] truncate tabular-nums">
+              <p className="text-[12px] text-[#4B5260] dark:text-[#A4A8B2] truncate tabular-nums">
                 v{release.version} · {artifact.architecture} · {artifact.sizeLabel}
               </p>
             </div>
@@ -168,13 +172,13 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close download modal"
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] text-[#525866] dark:text-[#A1A1AA] hover:bg-black/5 dark:hover:bg-white/10 transition-colors ease-macos cursor-pointer focus-visible:outline-none focus-visible:ring-2 ring-accent"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] text-[#4B5260] dark:text-[#A4A8B2] hover:bg-black/5 dark:hover:bg-white/10 hover:text-[#111318] dark:hover:text-[#F4F4F6] transition-colors ease-macos cursor-pointer focus-visible:outline-none focus-visible:ring-2 ring-accent"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-5 space-y-5">
+        <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 sm:space-y-5">
           {/* Multi-OS Segmented Platform Switcher */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div
@@ -282,38 +286,38 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
 
           {/* Platform-Specific Install Visual / Steps */}
           {selectedPlatform === 'macos' ? (
-            <div className="rounded-[11px] border border-[rgba(15,23,42,0.08)] dark:border-[rgba(255,255,255,0.08)] bg-[#F7F8FA] dark:bg-[#0D0F14] p-4 space-y-4">
-              <div className="flex items-center justify-center gap-6 sm:gap-8 py-1">
-                <div className="flex flex-col items-center gap-2">
-                  <BrandMark styleId={iconStyle} size={48} />
-                  <span className="text-[12px] font-medium text-[#111318] dark:text-[#F4F4F6]">
+            <div className="rounded-[11px] border border-[rgba(15,23,42,0.08)] dark:border-[rgba(255,255,255,0.08)] bg-[#F7F8FA] dark:bg-[#0D0F14] p-3.5 sm:p-4 space-y-4">
+              <div className="flex items-center justify-center gap-3 min-[380px]:gap-6 sm:gap-8 py-1">
+                <div className="flex flex-col items-center gap-2 text-center">
+                  <BrandMark styleId={iconStyle} size={46} />
+                  <span className="text-[11.5px] sm:text-[12px] font-medium text-[#111318] dark:text-[#F4F4F6]">
                     Prism Slash.app
                   </span>
                 </div>
 
-                <div className="flex flex-col items-center gap-1 text-[#525866] dark:text-[#A1A1AA]">
-                  <ArrowRight className="h-5 w-5" />
-                  <span className="text-[11px]">Drag to install</span>
+                <div className="flex flex-col items-center gap-1 text-[#4B5260] dark:text-[#A4A8B2] shrink-0">
+                  <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" />
+                  <span className="text-[10.5px] sm:text-[11px] whitespace-nowrap">Drag to install</span>
                 </div>
 
-                <div className="flex flex-col items-center gap-2">
-                  <div className="flex h-[48px] w-[48px] items-center justify-center rounded-[12px] border border-[rgba(15,23,42,0.12)] dark:border-[rgba(255,255,255,0.14)] bg-white dark:bg-[#191C24] text-[#525866] dark:text-[#A1A1AA]">
+                <div className="flex flex-col items-center gap-2 text-center">
+                  <div className="flex h-[46px] w-[46px] items-center justify-center rounded-[12px] border border-[rgba(15,23,42,0.12)] dark:border-[rgba(255,255,255,0.14)] bg-white dark:bg-[#191C24] text-[#4B5260] dark:text-[#A4A8B2]">
                     <Folder className="h-5 w-5" />
                   </div>
-                  <span className="text-[12px] font-medium text-[#111318] dark:text-[#F4F4F6]">
+                  <span className="text-[11.5px] sm:text-[12px] font-medium text-[#111318] dark:text-[#F4F4F6]">
                     Applications
                   </span>
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[rgba(15,23,42,0.07)] dark:border-[rgba(255,255,255,0.07)] text-[12px] leading-relaxed text-[#525866] dark:text-[#A1A1AA] space-y-1">
+              <div className="pt-3 border-t border-[rgba(15,23,42,0.07)] dark:border-[rgba(255,255,255,0.07)] text-[12px] leading-relaxed text-[#4B5260] dark:text-[#A4A8B2] space-y-1">
                 <div className="flex items-center gap-1.5 font-medium text-[#111318] dark:text-[#F4F4F6]">
-                  <ShieldCheck className="h-3.5 w-3.5 text-accent" />
+                  <ShieldCheck className="h-3.5 w-3.5 text-accent shrink-0" />
                   <span>Open-Source Gatekeeper &amp; Ad-Hoc Build Note</span>
                 </div>
-                <p>
+                <p className="break-words">
                   If macOS Gatekeeper prompts on an unsigned community build, run{' '}
-                  <code className="font-mono text-[11px] text-[#111318] dark:text-[#F4F4F6]">
+                  <code className="font-mono text-[11px] text-[#111318] dark:text-[#F4F4F6] break-all">
                     xattr -cr /Applications/Prism\ Slash.app
                   </code>{' '}
                   or compile locally in Xcode 16.
@@ -321,12 +325,12 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
               </div>
             </div>
           ) : (
-            <div className="rounded-[11px] border border-[rgba(15,23,42,0.08)] dark:border-[rgba(255,255,255,0.08)] bg-[#F7F8FA] dark:bg-[#0D0F14] p-4 space-y-2.5">
+            <div className="rounded-[11px] border border-[rgba(15,23,42,0.08)] dark:border-[rgba(255,255,255,0.08)] bg-[#F7F8FA] dark:bg-[#0D0F14] p-3.5 sm:p-4 space-y-2.5">
               <div className="flex items-center gap-1.5 text-[12.5px] font-medium text-[#111318] dark:text-[#F4F4F6]">
-                <ShieldCheck className="h-3.5 w-3.5 text-accent" />
+                <ShieldCheck className="h-3.5 w-3.5 text-accent shrink-0" />
                 <span>{platformInfo.shortName} Installation Steps</span>
               </div>
-              <ol className="list-decimal list-inside space-y-1.5 text-[12.5px] leading-relaxed text-[#525866] dark:text-[#A1A1AA]">
+              <ol className="list-decimal list-inside space-y-1.5 text-[12.5px] leading-relaxed text-[#4B5260] dark:text-[#A4A8B2]">
                 {artifact.installSteps.map((step) => (
                   <li key={step}>{step}</li>
                 ))}
@@ -336,14 +340,14 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
 
           {/* SHA-256 Verification Hash */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[12px]">
-              <span className="font-medium text-[#525866] dark:text-[#A1A1AA]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+              <span className="font-medium text-[#4B5260] dark:text-[#A4A8B2]">
                 SHA-256 Verification Checksum
               </span>
               <button
                 type="button"
                 onClick={handleCopyHash}
-                className="inline-flex items-center gap-1 font-medium text-accent hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 ring-accent rounded"
+                className="inline-flex min-h-[28px] items-center gap-1 font-medium text-accent hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 ring-accent rounded"
               >
                 {copiedHash ? (
                   <>
@@ -361,20 +365,20 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({
             <div className="rounded-[8px] border border-[rgba(15,23,42,0.08)] dark:border-[rgba(255,255,255,0.08)] bg-[#F7F8FA] dark:bg-[#0B0C10] px-3 py-2 font-mono text-[11px] text-[#111318] dark:text-[#D4D6DC] break-all select-all">
               {artifact.sha256}
             </div>
-            <p className="font-mono text-[11px] text-[#525866] dark:text-[#A1A1AA]">
-              Verify locally: <span className="text-[#111318] dark:text-[#D4D6DC]">{artifact.verifyCommand}</span>
+            <p className="font-mono text-[11px] text-[#4B5260] dark:text-[#A4A8B2] break-words">
+              Verify locally: <span className="text-[#111318] dark:text-[#D4D6DC] break-all">{artifact.verifyCommand}</span>
             </p>
           </div>
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-between gap-3 pt-1 border-t border-[rgba(15,23,42,0.07)] dark:border-[rgba(255,255,255,0.07)]">
-            <span className="text-[11.5px] text-[#525866] dark:text-[#A1A1AA]">
+          <div className="flex items-center justify-between gap-3 pt-2 border-t border-[rgba(15,23,42,0.07)] dark:border-[rgba(255,255,255,0.07)]">
+            <span className="text-[11.5px] text-[#4B5260] dark:text-[#A4A8B2]">
               Zero telemetry · Zero accounts
             </span>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-[8px] border border-[rgba(15,23,42,0.12)] dark:border-[rgba(255,255,255,0.12)] bg-white dark:bg-[#191B23] px-4 py-1.5 text-[13px] font-medium text-[#111318] dark:text-[#F4F4F6] hover:bg-black/5 dark:hover:bg-white/10 transition-colors ease-macos cursor-pointer focus-visible:outline-none focus-visible:ring-2 ring-accent"
+              className="min-h-[36px] rounded-[8px] border border-[rgba(15,23,42,0.12)] dark:border-[rgba(255,255,255,0.12)] bg-white dark:bg-[#191B23] px-4 py-1.5 text-[13px] font-medium text-[#111318] dark:text-[#F4F4F6] hover:bg-black/5 dark:hover:bg-white/10 transition-colors ease-macos cursor-pointer focus-visible:outline-none focus-visible:ring-2 ring-accent"
             >
               Done
             </button>
